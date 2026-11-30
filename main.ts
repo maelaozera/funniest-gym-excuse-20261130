@@ -36,20 +36,30 @@ const ENTRY =
   "My trainer just cancelled on me, which is weird, because I've never had a trainer or been to a gym.";
 
 const OUTPUT_PATH = "/output/entry.txt";
-const MIN_LENGTH = 1;
-const MAX_LENGTH = 200;
 
-function validateEntry(text: string): void {
-  if (text.length < MIN_LENGTH || text.length > MAX_LENGTH) {
+// Gate limits for the entry line, from the competition rules:
+// the excuse must be a single line of 1-200 characters.
+const MIN_CHARS = 1;
+const MAX_CHARS = 200;
+
+// Checks that `text` is a single line within the allowed length.
+// Throws with a specific message naming the violated rule so a
+// bad entry fails loudly instead of being submitted silently.
+function validateLine(text: string): void {
+  if (text.length < MIN_CHARS || text.length > MAX_CHARS) {
     throw new Error(
-      `Entry must be ${MIN_LENGTH} to ${MAX_LENGTH} characters, got ${text.length}.`,
+      `Entry must be ${MIN_CHARS} to ${MAX_CHARS} characters, got ${text.length}.`,
     );
-  }
-  if (text.trim().length === 0) {
-    throw new Error("Entry must not be only white space.");
   }
   if (text.includes("\n") || text.includes("\r")) {
     throw new Error("Entry must be a single line with no line breaks.");
+  }
+}
+
+function validateEntry(text: string): void {
+  validateLine(text);
+  if (text.trim().length === 0) {
+    throw new Error("Entry must not be only white space.");
   }
 }
 
